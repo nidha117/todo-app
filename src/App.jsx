@@ -25,27 +25,44 @@ function App() {
 
     const newTodo = {
       id: Date.now(),
-      text: task,
+      text: task.trim(),
       completed: false,
     };
 
-    setTodos([newTodo, ...todos]);
+    setTodos((prevTodos) => [newTodo, ...prevTodos]);
     setTask("");
+  };
+
+  // Enter Key
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleAdd();
+    }
   };
 
   // Delete Todo
   const handleDelete = (id) => {
-    setTodos(todos.filter((todo) => todo.id !== id));
+    setTodos((prevTodos) =>
+      prevTodos.filter((todo) => todo.id !== id)
+    );
   };
 
   // Complete / Uncomplete Todo
   const handleComplete = (id) => {
-    setTodos(
-      todos.map((todo) =>
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
         todo.id === id
           ? { ...todo, completed: !todo.completed }
           : todo
       )
+    );
+  };
+
+  // Clear Completed Todos
+  const handleClearCompleted = () => {
+    setTodos((prevTodos) =>
+      prevTodos.filter((todo) => !todo.completed)
     );
   };
 
@@ -59,10 +76,10 @@ function App() {
   const handleSave = (id) => {
     if (editText.trim() === "") return;
 
-    setTodos(
-      todos.map((todo) =>
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
         todo.id === id
-          ? { ...todo, text: editText }
+          ? { ...todo, text: editText.trim() }
           : todo
       )
     );
@@ -100,6 +117,7 @@ function App() {
           placeholder="Enter your task"
           value={task}
           onChange={(e) => setTask(e.target.value)}
+          onKeyDown={handleKeyDown}
         />
 
         <button onClick={handleAdd}>Add</button>
@@ -107,7 +125,9 @@ function App() {
 
       {/* Filter Buttons */}
       <div className="filter-buttons">
-        <button onClick={() => setFilter("all")}>All</button>
+        <button onClick={() => setFilter("all")}>
+          All
+        </button>
 
         <button onClick={() => setFilter("active")}>
           Active
@@ -115,6 +135,10 @@ function App() {
 
         <button onClick={() => setFilter("completed")}>
           Completed
+        </button>
+
+        <button onClick={handleClearCompleted}>
+          Clear Completed
         </button>
       </div>
 
@@ -127,6 +151,7 @@ function App() {
         ) : (
           filteredTodos.map((todo) => (
             <div className="todo-item" key={todo.id}>
+              
               {/* Checkbox */}
               <input
                 type="checkbox"
@@ -139,7 +164,14 @@ function App() {
                 <input
                   type="text"
                   value={editText}
-                  onChange={(e) => setEditText(e.target.value)}
+                  onChange={(e) =>
+                    setEditText(e.target.value)
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      handleSave(todo.id);
+                    }
+                  }}
                 />
               ) : (
                 <span
