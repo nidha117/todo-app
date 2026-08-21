@@ -14,6 +14,8 @@ function App() {
 
   const [filter, setFilter] = useState("all");
 
+  const [search, setSearch] = useState("");
+
   // Save todos to LocalStorage
   useEffect(() => {
     localStorage.setItem("todos", JSON.stringify(todos));
@@ -66,6 +68,11 @@ function App() {
     );
   };
 
+  // Clear All Todos
+  const handleClearAll = () => {
+    setTodos([]);
+  };
+
   // Edit Todo
   const handleEdit = (todo) => {
     setEditId(todo.id);
@@ -90,20 +97,26 @@ function App() {
 
   // Filter Todos
   const filteredTodos = todos.filter((todo) => {
-    if (filter === "active") {
-      return !todo.completed;
+    if (filter === "active" && todo.completed) {
+      return false;
     }
 
-    if (filter === "completed") {
-      return todo.completed;
+    if (filter === "completed" && !todo.completed) {
+      return false;
     }
 
-    return true;
+    return todo.text
+      .toLowerCase()
+      .includes(search.toLowerCase());
   });
 
-  // Remaining Todos
+  // Task Counts
   const remainingTodos = todos.filter(
     (todo) => !todo.completed
+  ).length;
+
+  const completedTodos = todos.filter(
+    (todo) => todo.completed
   ).length;
 
   return (
@@ -123,6 +136,16 @@ function App() {
         <button onClick={handleAdd}>Add</button>
       </div>
 
+      {/* Search */}
+      <div className="search-section">
+        <input
+          type="text"
+          placeholder="Search tasks..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
       {/* Filter Buttons */}
       <div className="filter-buttons">
         <button onClick={() => setFilter("all")}>
@@ -140,13 +163,17 @@ function App() {
         <button onClick={handleClearCompleted}>
           Clear Completed
         </button>
+
+        <button onClick={handleClearAll}>
+          Clear All
+        </button>
       </div>
 
       {/* Todo List */}
       <div className="todo-list">
         {filteredTodos.length === 0 ? (
           <p className="empty-state">
-            No tasks yet. Add a task to get started!
+            No tasks found.
           </p>
         ) : (
           filteredTodos.map((todo) => (
@@ -207,7 +234,8 @@ function App() {
 
       {/* Task Count */}
       <p>
-        {todos.length} tasks | {remainingTodos} remaining
+        {todos.length} tasks | {remainingTodos} remaining |{" "}
+        {completedTodos} completed
       </p>
     </div>
   );

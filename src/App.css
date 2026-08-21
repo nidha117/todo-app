@@ -135,3 +135,15 @@ button {
     padding: 6px 10px;
   }
 }
+.search-section {
+  margin: 15px 0;
+}
+
+.search-section input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 16px;
+}
